@@ -1,142 +1,107 @@
-const userModel = require("../models/user.model");
-const ApiError = require("../utils/ApiError");
-const ApiResponse = require("../utils/ApiResponse");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+import { useState } from "react";
+import Api from "../services/Api";
+import { NavLink, useNavigate } from "react-router-dom";
+import useAuth from "../context/AuthContext";
 
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
-};
+const Register = () => {
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-const register = async (req, res) => {
-    const { name, email, password, role } = req.body;
+    const { setUser } = useAuth();
+    const navigate = useNavigate();
 
-    try {
-        const existingUser = await userModel.findOne({ email });
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-        if (existingUser) {
-            throw new ApiError(400, "User already exists");
+        setLoading(true);
+        setError("");
+
+        try {
+            const response = await Api.post("/auth/register", {
+                name,
+                email,
+                password
+            });
+
+            if (response.status === 201) {
+                setUser(response.data.data);
+                navigate("/home");
+            }
+
+        } catch (error) {
+            setError(
+                error.response?.data?.message ||
+                "Something went wrong. Please try again."
+            );
+        } finally {
+            setLoading(false);
         }
+    };
 
-        const hashPass = await bcrypt.hash(password, 12);
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
+            <form
+                onSubmit={handleSubmit}
+                className="w-full max-w-md space-y-5 rounded-xl bg-gray-900 p-8"
+            >
+                <h1 className="text-3xl font-bold text-white">
+                    Create Account
+                </h1>
 
-        const user = await userModel.create({
-            name,
-            email,
-            password: hashPass,
-            role
-        });
+                {error && (
+                    <p className="text-sm text-red-500">{error}</p>
+                )}
 
-        const token = jwt.sign(
-            { _id: user._id, role: user.role },
-            process.env.JWT,
-            { expiresIn: "1d" }
-        );
+                <input
+                    type="text"
+                    placeholder="Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className="w-full rounded-lg bg-gray-800 p-3 text-white outline-none"
+                />
 
-        const safeUser = await userModel
-            .findById(user._id)
-            .select("-password");
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="w-full rounded-lg bg-gray-800 p-3 text-white outline-none"
+                />
 
-        res.cookie("token", token, cookieOptions);
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="w-full rounded-lg bg-gray-800 p-3 text-white outline-none"
+                />
 
-        return res.status(201).json(
-            new ApiResponse(201, safeUser, "User registered successfully")
-        );
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full rounded-lg bg-red-500 p-3 font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                >
+                    {loading ? "Creating Account..." : "Register"}
+                </button>
 
-    } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            success: false,
-            message: error.message || "Internal Server Error"
-        });
-    }
+                <p className="text-center text-gray-400">
+                    Already have an account?{" "}
+                    <NavLink
+                        to="/login"
+                        className="text-red-400 hover:underline"
+                    >
+                        Login
+                    </NavLink>
+                </p>
+            </form>
+        </div>
+    );
 };
 
-const login = async (req, res) => {
-    const { email, password } = req.body;
-
-    try {
-        const loggedInUser = await userModel.findOne({ email });
-
-        if (!loggedInUser) {
-            throw new ApiError(404, "User does not exist");
-        }
-
-        const isMatched = await bcrypt.compare(
-            password,
-            loggedInUser.password
-        );
-
-        if (!isMatched) {
-            throw new ApiError(401, "Invalid credentials");
-        }
-
-        const safeUser = await userModel
-            .findById(loggedInUser._id)
-            .select("-password");
-
-        const token = jwt.sign(
-            { _id: safeUser._id, role: safeUser.role },
-            process.env.JWT,
-            { expiresIn: "1d" }
-        );
-
-        res.cookie("token", token, cookieOptions);
-
-        return res.status(200).json(
-            new ApiResponse(200, safeUser, "Login successful")
-        );
-
-    } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            success: false,
-            message: error.message || "Internal Server Error"
-        });
-    }
-};
-
-const logout = async (req, res) => {
-    try {
-        res.clearCookie("token", cookieOptions);
-
-        return res.status(200).json(
-            new ApiResponse(200, null, "Logged out successfully")
-        );
-
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: error.message || "Internal Server Error"
-        });
-    }
-};
-
-const getCurrentUser = async (req, res) => {
-    try {
-        const user = await userModel
-            .findById(req.user._id)
-            .select("-password");
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
-
-        return res.status(200).json(
-            new ApiResponse(200, user, "Current user fetched successfully")
-        );
-
-    } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            success: false,
-            message: error.message || "Internal Server Error"
-        });
-    }
-};
-
-module.exports = {
-    register,
-    login,
-    getCurrentUser,
-    logout
-};
+export default Register;
