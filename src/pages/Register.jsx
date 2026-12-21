@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Api from "../services/Api";
 import { NavLink, useNavigate } from "react-router-dom";
+import Api from "../services/Api";
 import useAuth from "../context/AuthContext";
 
 const Register = () => {
@@ -42,64 +42,109 @@ const Register = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
-            <form
-                onSubmit={handleSubmit}
-                className="w-full max-w-md space-y-5 rounded-xl bg-gray-900 p-8"
-            >
-                <h1 className="text-3xl font-bold text-white">
-                    Create Account
-                </h1>
+        <div className="min-h-screen bg-[#faf7f2] flex items-center justify-center px-4">
 
-                {error && (
-                    <p className="text-sm text-red-500">{error}</p>
-                )}
+            <div className="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-stone-200/60 border border-stone-100">
 
-                <input
-                    type="text"
-                    placeholder="Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                    className="w-full rounded-lg bg-gray-800 p-3 text-white outline-none"
-                />
+                {/* Logo */}
+                <div className="text-center mb-8">
+                    <div className="w-14 h-14 bg-[#bd3028] rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <span className="text-white text-3xl font-bold">N</span>
+                    </div>
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full rounded-lg bg-gray-800 p-3 text-white outline-none"
-                />
+                    <h1 className="text-3xl font-bold text-stone-900 tracking-tight">
+                        Create account.
+                    </h1>
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="w-full rounded-lg bg-gray-800 p-3 text-white outline-none"
-                />
+                    <p className="text-stone-500 text-sm mt-2">
+                        A beautiful space for all your thoughts.
+                    </p>
+                </div>
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full rounded-lg bg-red-500 p-3 font-semibold text-white hover:bg-red-600 disabled:opacity-50"
-                >
-                    {loading ? "Creating Account..." : "Register"}
-                </button>
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="space-y-5">
 
-                <p className="text-center text-gray-400">
+                    {/* Name */}
+                    <div>
+                        <label className="block text-sm font-semibold text-stone-700 mb-2">
+                            Full name
+                        </label>
+
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Your name"
+                            required
+                            disabled={loading}
+                            className="w-full bg-[#faf8f5] border border-stone-200 rounded-xl px-4 py-3.5 text-stone-800 placeholder-stone-400 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition"
+                        />
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                        <label className="block text-sm font-semibold text-stone-700 mb-2">
+                            Email address
+                        </label>
+
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="you@example.com"
+                            required
+                            disabled={loading}
+                            className="w-full bg-[#faf8f5] border border-stone-200 rounded-xl px-4 py-3.5 text-stone-800 placeholder-stone-400 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition"
+                        />
+                    </div>
+
+                    {/* Password */}
+                    <div>
+                        <label className="block text-sm font-semibold text-stone-700 mb-2">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Create a password"
+                            required
+                            disabled={loading}
+                            className="w-full bg-[#faf8f5] border border-stone-200 rounded-xl px-4 py-3.5 text-stone-800 placeholder-stone-400 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition"
+                        />
+                    </div>
+
+                    {/* Error */}
+                    {error && (
+                        <p className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-3">
+                            {error}
+                        </p>
+                    )}
+
+                    {/* Submit */}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-[#bd3028] hover:bg-[#a82721] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-red-900/10"
+                    >
+                        {loading ? "Creating account..." : "Create Account"}
+                    </button>
+
+                </form>
+
+                {/* Login */}
+                <p className="text-sm text-center text-stone-500 mt-5">
                     Already have an account?{" "}
                     <NavLink
                         to="/login"
-                        className="text-red-400 hover:underline"
+                        className="font-semibold text-[#bd3028] hover:text-[#a82721] transition"
                     >
                         Login
                     </NavLink>
                 </p>
-            </form>
+
+            </div>
         </div>
     );
 };
