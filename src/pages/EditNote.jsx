@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Api from "../services/Api";
@@ -10,6 +11,8 @@ const EditNote = () => {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
 
     const getNotes = async () => {
         try {
@@ -37,127 +40,133 @@ const EditNote = () => {
 
     const EditHandler = async (e) => {
         e.preventDefault();
+        setError("");
+
+        if (!title.trim() || !content.trim()) {
+            setError("Both fields are required.");
+            return;
+        }
 
         try {
+            setSaving(true);
+
             await Api.patch(`/auth/UpdateNote/${id}`, {
-                title,
-                content
+                title: title.trim(),
+                content: content.trim()
             });
 
-            navigate("/notes");
+            navigate(`/notes/${id}`);
         } catch (error) {
-            console.log(error.message);
+            setError(error.response?.data?.message || "Failed to update note.");
+        } finally {
+            setSaving(false);
         }
     };
 
     if (loading) {
-        return (
-            <div className="min-h-screen bg-[#faf7f2] flex items-center justify-center">
-                <p className="text-stone-500 text-sm">Loading note...</p>
-            </div>
-        );
+        return <div className="py-32 text-center text-black/50">Loading note...</div>;
     }
 
     if (!singleNote) {
         return (
-            <div className="min-h-screen bg-[#faf7f2] flex flex-col items-center justify-center px-4">
-                <h2 className="text-lg font-bold text-stone-800">
-                    Note not found
-                </h2>
-
-                <button
-                    onClick={() => navigate("/notes")}
-                    className="mt-4 px-5 py-2 rounded-full bg-[#bd3028] text-white text-sm font-semibold hover:bg-[#a82721] transition"
-                >
-                    Back to Notes
+            <div className="py-32 text-center">
+                <h2 className="text-4xl font-bold">Note not found.</h2>
+                <button onClick={() => navigate("/notes")} className="mt-6 text-[#E51B16] font-bold">
+                    Back to notes
                 </button>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#faf7f2]  flex items-center justify-center">
+        <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 lg:gap-20 items-start">
 
-            <div className="w-full max-w-md">
+            <section className="pt-5">
+                <p className="text-xs uppercase tracking-[0.3em] text-[#E51B16] font-bold mb-6">
+                    EDIT / REFINE / REWRITE
+                </p>
 
-                <button
-                    onClick={() => navigate("/notes")}
-                    className="flex items-center gap-2 text-sm font-semibold text-stone-500 hover:text-[#bd3028] transition mb-4"
-                >
-                    <span className="text-lg">←</span>
-                    Back to Notes
-                </button>
+                <h1 className="text-6xl sm:text-8xl font-bold tracking-[-0.09em] leading-[0.9]">
+                    Make it
+                    <br />
+                    <span className="text-[#E51B16]">better.</span>
+                </h1>
 
-                <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200">
+                <p className="text-black/55 leading-8 max-w-sm mt-8">
+                    Your thoughts can always evolve. Refine your words and save your changes.
+                </p>
 
-                    <div className="mb-5">
-                        <div className="w-9 h-9 rounded-lg bg-red-50 text-[#bd3028] flex items-center justify-center text-lg font-bold mb-3">
-                            ✎
-                        </div>
+                <div className="hidden lg:block mt-16 brand-red p-8 text-white">
+                    <p className="text-xs uppercase tracking-[0.2em] mb-8">
+                        A LITTLE REMINDER
+                    </p>
+                    <p className="text-3xl font-bold tracking-tight">
+                        Good ideas deserve good words.
+                    </p>
+                </div>
+            </section>
 
-                        <h1 className="text-xl font-bold tracking-tight text-stone-900">
-                            Edit Note<span className="text-[#bd3028]">.</span>
-                        </h1>
+            <section className="bg-[#080808] text-[#F5EEE5] p-6 sm:p-10 lg:p-12">
+                <div className="flex items-center justify-between mb-12">
+                    <span className="text-xs uppercase tracking-[0.2em] text-white/50">
+                        EDITING ENTRY
+                    </span>
 
-                        <p className="text-xs text-stone-400 mt-1">
-                            Update your existing note.
-                        </p>
+                    <span className="text-[#E51B16] text-xs font-bold">✳</span>
+                </div>
+
+                <form onSubmit={EditHandler} className="space-y-8">
+                    <div>
+                        <label className="block text-xs uppercase tracking-[0.2em] text-white/50 mb-3">
+                            Title
+                        </label>
+
+                        <input
+                            type="text"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            placeholder="Note title..."
+                            required
+                            className="w-full bg-transparent border-b border-white/25 py-4 text-2xl font-bold outline-none focus:border-[#E51B16] transition"
+                        />
                     </div>
 
-                    <form onSubmit={EditHandler} className="space-y-4">
+                    <div>
+                        <label className="block text-xs uppercase tracking-[0.2em] text-white/50 mb-3">
+                            Content
+                        </label>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                                Title
-                            </label>
+                        <textarea
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
+                            rows="12"
+                            placeholder="Write something..."
+                            required
+                            className="w-full bg-transparent border-b border-white/25 py-4 text-base leading-8 outline-none resize-y focus:border-[#E51B16] transition"
+                        />
+                    </div>
 
-                            <input
-                                type="text"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                placeholder="Note title..."
-                                required
-                                className="w-full bg-[#faf7f2] border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-stone-800 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition"
-                            />
-                        </div>
+                    {error && <p className="text-sm text-red-300">{error}</p>}
 
-                        <div>
-                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
-                                Content
-                            </label>
+                    <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                        <button
+                            type="button"
+                            onClick={() => navigate(`/notes/${id}`)}
+                            className="flex-1 border border-white/30 py-4 text-xs uppercase tracking-widest font-bold hover:bg-white hover:text-black transition"
+                        >
+                            Cancel
+                        </button>
 
-                            <textarea
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                                rows="5"
-                                placeholder="Write something..."
-                                required
-                                className="w-full bg-[#faf7f2] border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-stone-800 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition resize-none"
-                            />
-                        </div>
-
-                        <div className="flex gap-3 pt-1">
-
-                            <button
-                                type="button"
-                                onClick={() => navigate("/notes")}
-                                className="flex-1 px-4 py-2.5 rounded-full border border-stone-200 text-stone-600 text-sm font-semibold hover:bg-stone-50 transition"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="submit"
-                                className="flex-1 px-4 py-2.5 rounded-full bg-[#bd3028] text-white text-sm font-semibold hover:bg-[#a82721] shadow-sm transition"
-                            >
-                                Update Note
-                            </button>
-
-                        </div>
-
-                    </form>
-                </div>
-            </div>
+                        <button
+                            type="submit"
+                            disabled={saving}
+                            className="flex-1 btn-brand py-4 text-xs uppercase tracking-widest font-bold disabled:opacity-50"
+                        >
+                            {saving ? "Saving..." : "Save Changes ↗"}
+                        </button>
+                    </div>
+                </form>
+            </section>
         </div>
     );
 };

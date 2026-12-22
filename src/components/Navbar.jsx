@@ -1,17 +1,17 @@
+
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import useAuth from "../context/AuthContext";
 
 const Navbar = () => {
     const { user, loading, logout } = useAuth();
-
     const [menuOpen, setMenuOpen] = useState(false);
     const navigate = useNavigate();
 
     const navStyle = ({ isActive }) =>
-        `px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${isActive
-            ? "bg-[#bd3028] text-white shadow-md shadow-red-900/10"
-            : "text-stone-600 hover:bg-stone-100 hover:text-[#bd3028]"
+        `text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] transition ${isActive
+            ? "text-[#E51B16]"
+            : "text-black/60 hover:text-[#E51B16]"
         }`;
 
     const closeMenu = () => setMenuOpen(false);
@@ -22,67 +22,66 @@ const Navbar = () => {
         navigate("/login");
     };
 
-    const UserProfile = () => (
-        <div className="flex items-center gap-3 pl-3 pr-4 py-1.5 rounded-full bg-white border border-stone-200 shadow-sm">
-            <div className="w-9 h-9 rounded-full bg-[#bd3028] flex items-center justify-center text-white text-sm font-bold shadow-inner">
-                {user?.name?.charAt(0).toUpperCase()}
-            </div>
-
-            <div className="flex flex-col leading-tight">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-stone-400 font-semibold">
-                    Signed in as
-                </span>
-                <span className="text-sm font-bold text-stone-800 max-w-[120px] truncate">
-                    {user?.name}
-                </span>
-            </div>
-        </div>
-    );
-
     return (
-        <nav className="w-full bg-[#faf7f2] border-b border-stone-200 px-4 sm:px-6 py-4">
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
-
-                {/* Logo and Brand */}
+        <header className="bg-[#F5EEE5] border-b border-black/15 sticky top-0 z-50">
+            <nav className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 h-[78px] flex items-center justify-between">
 
                 <NavLink
                     to={user ? "/notes" : "/login"}
-                    className="flex items-center gap-2"
                     onClick={closeMenu}
+                    className="flex items-center gap-3"
                 >
-                    <div className="w-9 h-9 bg-[#bd3028] rounded-xl flex items-center justify-center shadow-sm">
-                        <span className="text-white text-xl font-bold">N</span>
+                    <div className="w-10 h-10 brand-red flex items-center justify-center">
+                        <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none">
+                            {Array.from({ length: 8 }).map((_, i) => (
+                                <ellipse
+                                    key={i}
+                                    cx="20"
+                                    cy="9"
+                                    rx="2.4"
+                                    ry="5"
+                                    fill="#fff"
+                                    transform={`rotate(${i * 45} 20 20)`}
+                                />
+                            ))}
+                            <circle cx="20" cy="20" r="3" fill="#fff" />
+                        </svg>
                     </div>
 
-                    <span className="text-xl font-bold tracking-tight text-stone-900">
-                        Notes<span className="text-[#bd3028]">.</span>
+                    <span className="text-2xl font-bold tracking-[-0.08em]">
+                        NOTES<span className="text-[#E51B16]">.</span>
                     </span>
                 </NavLink>
 
-                {/* Desktop Navigation */}
-
                 {!loading && (
-                    <div className="hidden md:flex items-center gap-3">
-
+                    <div className="hidden md:flex items-center gap-9">
                         {user ? (
                             <>
-                                <NavLink to="/home" end className={navStyle}>
-                                    Home
+                                <NavLink to="/home" className={navStyle}>
+                                    Create
                                 </NavLink>
 
                                 <NavLink to="/notes" className={navStyle}>
-                                    Notes
+                                    All Notes
                                 </NavLink>
 
-                                <div className="w-px h-8 bg-stone-200 mx-2" />
+                                <div className="w-px h-7 bg-black/20" />
 
-                                <UserProfile />
+                                <div className="flex items-center gap-3">
+                                    <div className="w-9 h-9 bg-black text-white flex items-center justify-center text-sm font-bold">
+                                        {user?.name?.charAt(0).toUpperCase()}
+                                    </div>
+
+                                    <span className="text-sm font-semibold">
+                                        {user?.name}
+                                    </span>
+                                </div>
 
                                 <button
                                     onClick={handleLogout}
-                                    className="px-4 py-2 rounded-full text-sm font-semibold text-stone-500 hover:text-[#bd3028] hover:bg-red-50 transition-all duration-200"
+                                    className="text-xs uppercase tracking-widest font-bold text-[#E51B16] hover:text-black transition"
                                 >
-                                    Logout
+                                    Logout ↗
                                 </button>
                             </>
                         ) : (
@@ -93,85 +92,59 @@ const Navbar = () => {
 
                                 <NavLink
                                     to="/register"
-                                    className="px-5 py-2 rounded-full text-sm font-semibold bg-[#bd3028] text-white hover:bg-[#a82721] shadow-sm transition"
+                                    className="btn-brand px-6 py-3 text-xs font-bold uppercase tracking-widest"
                                 >
-                                    Register
+                                    Get Started ↗
                                 </NavLink>
                             </>
                         )}
-
                     </div>
                 )}
 
-                {/* Mobile Menu Button */}
-
                 <button
                     onClick={() => setMenuOpen(!menuOpen)}
-                    className="md:hidden text-stone-800 text-2xl"
-                    aria-label="Toggle navigation menu"
-                    aria-expanded={menuOpen}
+                    className="md:hidden text-2xl"
+                    aria-label="Toggle menu"
                 >
-                    {menuOpen ? "✕" : "☰"}
+                    {menuOpen ? "×" : "☰"}
                 </button>
-
-            </div>
-
-            {/* Mobile Navigation */}
+            </nav>
 
             {menuOpen && !loading && (
-                <div className="md:hidden flex flex-col gap-3 pt-5 mt-4 border-t border-stone-200">
-
+                <div className="md:hidden border-t border-black/15 px-5 py-6 flex flex-col gap-6 bg-[#F5EEE5]">
                     {user ? (
                         <>
-                            <UserProfile />
-
-                            <NavLink
-                                to="/home"
-                                end
-                                className={navStyle}
-                                onClick={closeMenu}
-                            >
-                                Home
+                            <NavLink to="/home" className={navStyle} onClick={closeMenu}>
+                                Create Note
                             </NavLink>
 
-                            <NavLink
-                                to="/notes"
-                                className={navStyle}
-                                onClick={closeMenu}
-                            >
-                                Notes
+                            <NavLink to="/notes" className={navStyle} onClick={closeMenu}>
+                                All Notes
                             </NavLink>
+
+                            <p className="text-sm font-semibold">{user?.name}</p>
 
                             <button
                                 onClick={handleLogout}
-                                className="w-full px-4 py-2 rounded-full text-sm font-semibold text-[#bd3028] bg-red-50 hover:bg-red-100 transition"
+                                className="text-left text-xs font-bold uppercase tracking-widest text-[#E51B16]"
                             >
-                                Logout
+                                Logout ↗
                             </button>
                         </>
                     ) : (
                         <>
-                            <NavLink
-                                to="/login"
-                                className={navStyle}
-                                onClick={closeMenu}
-                            >
+                            <NavLink to="/login" className={navStyle} onClick={closeMenu}>
                                 Login
                             </NavLink>
 
-                            <NavLink
-                                to="/register"
-                                className="px-4 py-2 rounded-full text-sm font-semibold bg-[#bd3028] text-white text-center hover:bg-[#a82721] transition"
-                                onClick={closeMenu}
-                            >
+                            <NavLink to="/register" className={navStyle} onClick={closeMenu}>
                                 Register
                             </NavLink>
                         </>
                     )}
-
                 </div>
             )}
-        </nav>
+        </header>
     );
 };
 

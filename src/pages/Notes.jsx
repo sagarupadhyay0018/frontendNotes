@@ -1,22 +1,23 @@
+
 import { useEffect, useState } from "react";
-import { useNavigate, } from 'react-router-dom'
+import { useNavigate } from "react-router-dom";
 import Api from "../services/Api";
 
 const Notes = () => {
     const [search, setSearch] = useState("");
     const [notes, setNotes] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-
-    const navigate = useNavigate()
+    const navigate = useNavigate();
 
     const getNotes = async () => {
         try {
             const response = await Api.get("/auth/ShowNote");
-
             setNotes(response.data.data);
-
         } catch (error) {
             console.log(error);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -28,97 +29,121 @@ const Notes = () => {
         note.title.toLowerCase().includes(search.toLowerCase())
     );
 
+    const accents = ["#E51B16", "#080808", "#D7C4B2"];
+
     return (
-        <div className="min-h-screen bg-[#faf7f2] px-4 sm:px-8 py-10">
-            <div className="max-w-6xl mx-auto">
+        <div>
+            <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+                <div>
+                    <p className="text-xs uppercase tracking-[0.3em] text-[#E51B16] font-bold mb-5">
+                        THE PERSONAL ARCHIVE / 002
+                    </p>
 
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-10">
-                    <div>
-                        <p className="text-[#bd3028] text-sm font-semibold tracking-widest uppercase mb-2">
-                            Your personal space
+                    <h1 className="text-6xl sm:text-8xl font-bold tracking-[-0.09em] leading-none">
+                        Your
+                        <br />
+                        <span className="text-[#E51B16]">thoughts.</span>
+                    </h1>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <div className="border-l-2 border-[#E51B16] pl-5">
+                        <p className="text-4xl font-bold tracking-tighter">
+                            {notes.length.toString().padStart(2, "0")}
                         </p>
-
-                        <h1 className="text-4xl sm:text-5xl font-bold text-stone-900 tracking-tight">
-                            Your Notes<span className="text-[#bd3028]">.</span>
-                        </h1>
-
-                        <p className="text-stone-500 mt-3">
-                            Every thought deserves a place.
+                        <p className="text-xs uppercase tracking-widest text-black/50">
+                            Saved notes
                         </p>
                     </div>
 
-                    <div className="text-sm text-stone-500 bg-white border border-stone-200 px-4 py-3 rounded-xl">
-                        <span className="text-[#bd3028] font-bold text-lg">
-                            {notes.length}
-                        </span>{" "}
-                        Notes saved
-                    </div>
+                    <button
+                        onClick={() => navigate("/home")}
+                        className="btn-brand px-7 py-4 text-xs uppercase tracking-widest font-bold"
+                    >
+                        + New Note
+                    </button>
                 </div>
+            </section>
 
-                {/* Search */}
-                <div className="mb-8">
-                    <input
-                        type="text"
-                        placeholder="Search your notes..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="w-full sm:max-w-sm bg-white border border-stone-200 rounded-xl px-5 py-3.5 text-stone-800 placeholder-stone-400 outline-none focus:border-[#bd3028] transition"
-                    />
-                </div>
+            <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-y border-black/15 py-5 mb-9">
+                <span className="text-xs uppercase tracking-[0.2em] font-bold">
+                    Explore your archive
+                </span>
 
-                {/* Notes Grid */}
-                {filteredNotes.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <input
+                    type="text"
+                    placeholder="Search by title..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="bg-transparent border-b border-black/30 py-3 px-1 outline-none text-sm w-full sm:w-72 focus:border-[#E51B16]"
+                />
+            </section>
 
-                        {filteredNotes.map((note) => (
+            {loading ? (
+                <p className="py-20 text-center text-sm text-black/50">
+                    Loading your archive...
+                </p>
+            ) : filteredNotes.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredNotes.map((note, index) => (
+                        <article
+                            key={note._id}
+                            onClick={() => navigate(`/notes/${note._id}`)}
+                            className="brand-card bg-[#FBF8F3] min-h-[300px] p-7 flex flex-col cursor-pointer relative overflow-hidden"
+                        >
                             <div
-                                key={note._id}
-                                className="group bg-white border border-stone-200 rounded-2xl p-6 hover:border-[#bd3028]/40 hover:shadow-xl hover:shadow-stone-200/50 transition-all duration-300"
-                            >
-                                <div className="flex items-center justify-between mb-5">
-                                    <span className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center text-[#bd3028] font-bold">
-                                        N
-                                    </span>
+                                className="absolute top-0 right-0 w-24 h-24 opacity-90"
+                                style={{ backgroundColor: accents[index % accents.length] }}
+                            />
 
-                                    <span className="text-xs text-stone-400">
-                                        {new Date(note.createdAt).toLocaleDateString()}
-                                    </span>
-                                </div>
+                            <div className="relative flex items-center justify-between mb-12">
+                                <span className={`text-xs font-bold tracking-widest ${index % 3 === 1 ? "text-white" : "text-black/60"
+                                    }`}>
+                                    NO. {(index + 1).toString().padStart(2, "0")}
+                                </span>
 
-                                <h2 className="text-lg font-bold text-stone-900 mb-3 group-hover:text-[#bd3028] transition">
-                                    {note.title}
-                                </h2>
-
-                                <p className="text-sm text-stone-500 leading-6 line-clamp-4">
-                                    {note.content}
-                                </p>
-
-                                <div className="border-t border-stone-100 mt-6 pt-4 flex justify-end">
-                                    <button
-                                        onClick={() => navigate(`/notes/${note._id}`)}
-                                    >
-                                        Read more →
-                                    </button>
-                                </div>
+                                <span className="text-xs text-black/45">
+                                    {new Date(note.createdAt).toLocaleDateString()}
+                                </span>
                             </div>
-                        ))}
 
-                    </div>
-                ) : (
-                    <div className="text-center py-20">
-                        <h2 className="text-xl font-bold text-stone-800">
-                            No notes found.
-                        </h2>
+                            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.06em] leading-tight mb-4">
+                                {note.title}
+                            </h2>
 
-                        <p className="text-stone-500 text-sm mt-2">
-                            Try searching with another title.
-                        </p>
-                    </div>
-                )}
+                            <p className="text-sm text-black/55 leading-7 line-clamp-4">
+                                {note.content}
+                            </p>
 
-            </div>
-        </div >
+                            <div className="mt-auto pt-8 flex items-center justify-between border-t border-black/15">
+                                <span className="text-xs uppercase tracking-widest font-bold">
+                                    Read note
+                                </span>
+
+                                <span className="text-2xl text-[#E51B16]">↗</span>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            ) : (
+                <div className="py-24 text-center">
+                    <h2 className="text-4xl font-bold tracking-tight">
+                        Nothing here yet.
+                    </h2>
+
+                    <p className="text-black/50 mt-3">
+                        Try another search or create your first note.
+                    </p>
+
+                    <button
+                        onClick={() => navigate("/home")}
+                        className="btn-brand px-7 py-4 mt-8 text-xs uppercase tracking-widest font-bold"
+                    >
+                        Create a note ↗
+                    </button>
+                </div>
+            )}
+        </div>
     );
 };
 

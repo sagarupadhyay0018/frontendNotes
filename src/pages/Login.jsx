@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import Api from "../services/Api";
@@ -14,7 +15,6 @@ const Login = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         setLoading(true);
         setError("");
 
@@ -26,125 +26,120 @@ const Login = () => {
 
             setUser(response.data.data);
             navigate("/home");
-
         } catch (error) {
-            setError(
-                error.response?.data?.message ||
-                "Something went wrong. Please try again."
-            );
+            setError(error.response?.data?.message || "Something went wrong. Please try again.");
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-[#faf7f2] flex items-center justify-center px-4">
+        <div className="min-h-screen bg-[#F5EEE5] grid lg:grid-cols-2">
 
-            <div className="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-stone-200/60 border border-stone-100">
+            <section className="hidden lg:flex bg-[#080808] text-[#F5EEE5] p-16 flex-col justify-between relative overflow-hidden">
+                <div className="absolute -right-32 top-1/4 w-[500px] h-[500px] rounded-full bg-[#E51B16] blur-[130px] opacity-50" />
 
-                {/* Logo */}
-                <div className="text-center mb-8">
-                    <div className="w-14 h-14 bg-[#bd3028] rounded-2xl flex items-center justify-center mx-auto mb-5">
-                        <span className="text-white text-3xl font-bold">N</span>
-                    </div>
+                <NavLink to="/login" className="relative text-3xl font-bold tracking-[-0.08em]">
+                    NOTES<span className="text-[#E51B16]">.</span>
+                </NavLink>
 
-                    <h1 className="text-3xl font-bold text-stone-900 tracking-tight">
-                        Welcome back.
+                <div className="relative">
+                    <p className="text-xs uppercase tracking-[0.3em] text-[#E51B16] font-bold mb-8">
+                        YOUR THOUGHTS. YOUR SPACE.
+                    </p>
+
+                    <h1 className="text-7xl xl:text-8xl font-bold tracking-[-0.09em] leading-[0.9]">
+                        Ideas
+                        <br />
+                        have a
+                        <br />
+                        <span className="text-[#E51B16]">home.</span>
                     </h1>
 
-                    <p className="text-stone-500 text-sm mt-2">
-                        Your thoughts deserve a beautiful space.
+                    <p className="text-white/45 leading-8 max-w-sm mt-10">
+                        Capture the small thoughts, the big ideas and everything in between.
                     </p>
                 </div>
 
-                {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <p className="relative text-xs uppercase tracking-[0.2em] text-white/35">
+                    NOTES. / A CREATIVE ARCHIVE
+                </p>
+            </section>
 
-                    {/* Email */}
-                    <div>
-                        <label className="block text-sm font-semibold text-stone-700 mb-2">
-                            Email address
-                        </label>
+            <section className="flex items-center justify-center px-6 py-16 sm:px-12">
+                <div className="w-full max-w-md">
+                    <NavLink to="/login" className="lg:hidden text-3xl font-bold tracking-[-0.08em]">
+                        NOTES<span className="text-[#E51B16]">.</span>
+                    </NavLink>
 
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
-                            required
-                            disabled={loading}
-                            className="w-full bg-[#faf8f5] border border-stone-200 rounded-xl px-4 py-3.5 text-stone-800 placeholder-stone-400 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition"
-                        />
-                    </div>
+                    <p className="text-xs uppercase tracking-[0.25em] text-[#E51B16] font-bold mt-12 lg:mt-0 mb-5">
+                        WELCOME BACK / 001
+                    </p>
 
-                    {/* Password */}
-                    <div>
-                        <div className="flex justify-between items-center mb-2">
-                            <label className="text-sm font-semibold text-stone-700">
+                    <h2 className="text-5xl sm:text-6xl font-bold tracking-[-0.08em] leading-none">
+                        Sign in<span className="text-[#E51B16]">.</span>
+                    </h2>
+
+                    <p className="text-black/50 mt-5 mb-10">
+                        Pick up where your thoughts left off.
+                    </p>
+
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        <div>
+                            <label className="block text-xs uppercase tracking-widest font-bold mb-3">
+                                Email address
+                            </label>
+
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="you@example.com"
+                                required
+                                disabled={loading}
+                                className="input-brand"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-xs uppercase tracking-widest font-bold mb-3">
                                 Password
                             </label>
 
-                            <button
-                                type="button"
-                                className="text-xs text-[#bd3028] font-semibold hover:underline"
-                            >
-                                Forgot password?
-                            </button>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Enter your password"
+                                required
+                                disabled={loading}
+                                className="input-brand"
+                            />
                         </div>
 
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            required
+                        {error && (
+                            <p className="text-sm text-red-700 bg-red-100 px-4 py-3">
+                                {error}
+                            </p>
+                        )}
+
+                        <button
+                            type="submit"
                             disabled={loading}
-                            className="w-full bg-[#faf8f5] border border-stone-200 rounded-xl px-4 py-3.5 text-stone-800 placeholder-stone-400 outline-none focus:border-[#bd3028] focus:ring-2 focus:ring-red-100 transition"
-                        />
-                    </div>
+                            className="w-full btn-brand py-4 font-bold text-xs uppercase tracking-[0.2em] disabled:opacity-50"
+                        >
+                            {loading ? "Signing in..." : "Sign in ↗"}
+                        </button>
+                    </form>
 
-                    {/* Remember */}
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            className="accent-[#bd3028] w-4 h-4"
-                        />
-
-                        <span className="text-sm text-stone-500">
-                            Remember me
-                        </span>
-                    </div>
-
-                    {/* Error Message */}
-                    {error && (
-                        <p className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-3">
-                            {error}
-                        </p>
-                    )}
-
-                    {/* Submit */}
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-[#bd3028] hover:bg-[#a82721] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-red-900/10"
-                    >
-                        {loading ? "Logging in..." : "Login"}
-                    </button>
-
-                </form>
-
-                {/* Register */}
-                <p className="text-sm text-center text-stone-500 mt-5">
-                    Don't have an account?{" "}
-                    <NavLink
-                        to="/register"
-                        className="font-semibold text-[#bd3028] hover:text-[#a82721] transition"
-                    >
-                        Create account
-                    </NavLink>
-                </p>
-
-            </div>
+                    <p className="text-sm text-black/50 mt-8">
+                        Don't have an account?{" "}
+                        <NavLink to="/register" className="text-[#E51B16] font-bold hover:underline">
+                            Create one
+                        </NavLink>
+                    </p>
+                </div>
+            </section>
         </div>
     );
 };

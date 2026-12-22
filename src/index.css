@@ -1,1 +1,105 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+
+:root {
+    font-family: 'Space Grotesk', sans-serif;
+    color: #080808;
+    background: #F5EEE5;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: #F5EEE5;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+::selection {
+    background: #E51B16;
+    color: #fff;
+}
+
+.brand-red {
+    background: linear-gradient(135deg, #F12B20 0%, #C90016 55%, #8F0711 100%);
+}
+
+.brand-red-text {
+    color: #E51B16;
+}
+
+.organic-pattern {
+    background-color: #080808;
+    background-image:
+        radial-gradient(ellipse 45px 70px at 20% 20%, #F5EEE5 98%, transparent 100%),
+        radial-gradient(ellipse 70px 45px at 80% 30%, #F5EEE5 98%, transparent 100%),
+        radial-gradient(ellipse 45px 70px at 50% 80%, #F5EEE5 98%, transparent 100%);
+    background-size: 180px 180px;
+}
+
+.brand-card {
+    border: 1px solid rgba(8, 8, 8, 0.12);
+    transition: transform 250ms ease, border-color 250ms ease;
+}
+
+.brand-card:hover {
+    transform: translateY(-4px);
+    border-color: #E51B16;
+}
+
+.input-brand {
+    width: 100%;
+    border: 1px solid rgba(8, 8, 8, 0.2);
+    background: #FBF8F3;
+    padding: 15px 17px;
+    color: #080808;
+    outline: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.input-brand:focus {
+    border-color: #E51B16;
+    box-shadow: 0 0 0 3px rgba(229, 27, 22, 0.1);
+}
+
+.input-brand::placeholder {
+    color: #99918A;
+}
+
+.btn-brand {
+    background: #E51B16;
+    color: white;
+    transition: background 180ms ease, transform 180ms ease;
+}
+
+.btn-brand:hover {
+    background: #C91412;
+    transform: translateY(-2px);
+}
+
+.brand-outline {
+    border: 1px solid #080808;
+    transition: all 180ms ease;
+}
+
+.brand-outline:hover {
+    background: #080808;
+    color: #F5EEE5;
+}
