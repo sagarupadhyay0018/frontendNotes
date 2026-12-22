@@ -27,67 +27,66 @@ const Login = () => {
             setUser(response.data.data);
             navigate("/home");
         } catch (error) {
-            setError(error.response?.data?.message || "Something went wrong. Please try again.");
+            setError(error.response?.data?.message || "Invalid email or password.");
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-[#F5EEE5] grid lg:grid-cols-2">
+        <main className="min-h-screen bg-[#171717] text-[#F5F1EA] grid lg:grid-cols-2">
 
-            <section className="hidden lg:flex bg-[#080808] text-[#F5EEE5] p-16 flex-col justify-between relative overflow-hidden">
-                <div className="absolute -right-32 top-1/4 w-[500px] h-[500px] rounded-full bg-[#E51B16] blur-[130px] opacity-50" />
+            <section className="hidden lg:flex bg-[#C5F36A] text-[#171717] p-14 xl:p-20 flex-col justify-between">
+                <h1 className="text-3xl font-bold tracking-[-0.08em]">
+                    MINDSPACE.
+                </h1>
 
-                <NavLink to="/login" className="relative text-3xl font-bold tracking-[-0.08em]">
-                    NOTES<span className="text-[#E51B16]">.</span>
-                </NavLink>
-
-                <div className="relative">
-                    <p className="text-xs uppercase tracking-[0.3em] text-[#E51B16] font-bold mb-8">
-                        YOUR THOUGHTS. YOUR SPACE.
+                <div>
+                    <p className="text-xs font-bold tracking-[0.25em] mb-7">
+                        YOUR PRIVATE SPACE
                     </p>
 
-                    <h1 className="text-7xl xl:text-8xl font-bold tracking-[-0.09em] leading-[0.9]">
-                        Ideas
+                    <h2 className="text-7xl xl:text-8xl font-bold tracking-[-0.09em] leading-[0.9]">
+                        Make
                         <br />
-                        have a
+                        space for
                         <br />
-                        <span className="text-[#E51B16]">home.</span>
-                    </h1>
+                        <span className="text-white">thoughts.</span>
+                    </h2>
 
-                    <p className="text-white/45 leading-8 max-w-sm mt-10">
-                        Capture the small thoughts, the big ideas and everything in between.
+                    <p className="max-w-sm text-black/60 mt-8 leading-7">
+                        Keep your ideas, memories and everyday thoughts in one place.
                     </p>
                 </div>
 
-                <p className="relative text-xs uppercase tracking-[0.2em] text-white/35">
-                    NOTES. / A CREATIVE ARCHIVE
+                <p className="text-xs tracking-widest font-semibold">
+                    THINK. WRITE. CREATE.
                 </p>
             </section>
 
-            <section className="flex items-center justify-center px-6 py-16 sm:px-12">
+            <section className="flex items-center justify-center min-h-screen px-5 py-12 sm:px-10">
                 <div className="w-full max-w-md">
-                    <NavLink to="/login" className="lg:hidden text-3xl font-bold tracking-[-0.08em]">
-                        NOTES<span className="text-[#E51B16]">.</span>
+
+                    <NavLink to="/login" className="lg:hidden text-2xl font-bold tracking-[-0.08em]">
+                        MINDSPACE<span className="text-[#C5F36A]">.</span>
                     </NavLink>
 
-                    <p className="text-xs uppercase tracking-[0.25em] text-[#E51B16] font-bold mt-12 lg:mt-0 mb-5">
-                        WELCOME BACK / 001
+                    <p className="text-[#C5F36A] text-xs font-bold tracking-[0.25em] mt-14 lg:mt-0 mb-5">
+                        WELCOME BACK
                     </p>
 
-                    <h2 className="text-5xl sm:text-6xl font-bold tracking-[-0.08em] leading-none">
-                        Sign in<span className="text-[#E51B16]">.</span>
+                    <h2 className="text-5xl sm:text-6xl font-bold tracking-[-0.08em]">
+                        Sign in<span className="text-[#C5F36A]">.</span>
                     </h2>
 
-                    <p className="text-black/50 mt-5 mb-10">
-                        Pick up where your thoughts left off.
+                    <p className="text-white/45 mt-4 mb-10 text-sm">
+                        Your thoughts are waiting for you.
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div>
-                            <label className="block text-xs uppercase tracking-widest font-bold mb-3">
-                                Email address
+                            <label className="block text-xs font-semibold text-white/65 mb-3">
+                                EMAIL ADDRESS
                             </label>
 
                             <input
@@ -97,13 +96,13 @@ const Login = () => {
                                 placeholder="you@example.com"
                                 required
                                 disabled={loading}
-                                className="input-brand"
+                                className="w-full bg-[#242424] border border-white/10 rounded-xl px-4 py-4 text-sm focus:border-[#C5F36A] transition"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs uppercase tracking-widest font-bold mb-3">
-                                Password
+                            <label className="block text-xs font-semibold text-white/65 mb-3">
+                                PASSWORD
                             </label>
 
                             <input
@@ -113,12 +112,12 @@ const Login = () => {
                                 placeholder="Enter your password"
                                 required
                                 disabled={loading}
-                                className="input-brand"
+                                className="w-full bg-[#242424] border border-white/10 rounded-xl px-4 py-4 text-sm focus:border-[#C5F36A] transition"
                             />
                         </div>
 
                         {error && (
-                            <p className="text-sm text-red-700 bg-red-100 px-4 py-3">
+                            <p className="text-sm text-red-300 bg-red-400/10 p-3 rounded-xl">
                                 {error}
                             </p>
                         )}
@@ -126,21 +125,21 @@ const Login = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full btn-brand py-4 font-bold text-xs uppercase tracking-[0.2em] disabled:opacity-50"
+                            className="w-full bg-[#C5F36A] text-black font-bold py-4 rounded-xl hover:bg-[#D6FF83] transition disabled:opacity-50"
                         >
                             {loading ? "Signing in..." : "Sign in ↗"}
                         </button>
                     </form>
 
-                    <p className="text-sm text-black/50 mt-8">
+                    <p className="text-sm text-white/45 mt-8">
                         Don't have an account?{" "}
-                        <NavLink to="/register" className="text-[#E51B16] font-bold hover:underline">
+                        <NavLink to="/register" className="text-[#C5F36A] font-semibold">
                             Create one
                         </NavLink>
                     </p>
                 </div>
             </section>
-        </div>
+        </main>
     );
 };
 

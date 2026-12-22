@@ -1,20 +1,20 @@
 
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/Navbar";
+import Navbar from "./Navbar";
 
 const Layout = () => {
     return (
-        <div className="min-h-screen bg-[#F5EEE5] text-[#080808]">
+        <div className="min-h-screen bg-mind-bg text-mind-text font-display overflow-x-hidden">
             <Navbar />
 
-            <main className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-10 sm:py-14">
+            <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-7 sm:pt-10 pb-28 md:pb-12">
                 <Outlet />
             </main>
 
-            <footer className="border-t border-black/15 px-6 py-6">
-                <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row justify-between gap-2 text-xs uppercase tracking-[0.16em] text-black/50">
-                    <span>NOTES. Sagar-Upadyay © 2026</span>
-                    <span>A SPACE FOR YOUR THOUGHTS.</span>
+            <footer className="hidden md:block border-t border-white/10">
+                <div className="max-w-[1440px] mx-auto px-10 py-6 flex justify-between text-xs text-mind-muted">
+                    <span>MINDSPACE By Sagar © 2026</span>
+                    <span>THINK. WRITE. CREATE.</span>
                 </div>
             </footer>
         </div>

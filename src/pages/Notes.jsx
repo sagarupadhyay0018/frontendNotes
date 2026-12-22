@@ -13,9 +13,9 @@ const Notes = () => {
     const getNotes = async () => {
         try {
             const response = await Api.get("/auth/ShowNote");
-            setNotes(response.data.data);
+            setNotes(response.data.data || []);
         } catch (error) {
-            console.log(error);
+            console.error(error);
         } finally {
             setLoading(false);
         }
@@ -26,121 +26,138 @@ const Notes = () => {
     }, []);
 
     const filteredNotes = notes.filter((note) =>
-        note.title.toLowerCase().includes(search.toLowerCase())
+        note.title?.toLowerCase().includes(search.toLowerCase()) ||
+        note.content?.toLowerCase().includes(search.toLowerCase())
     );
 
-    const accents = ["#E51B16", "#080808", "#D7C4B2"];
+    const colors = [
+        "bg-[#C5F36A] text-[#171717]",
+        "bg-[#343434] text-[#F5F1EA]",
+        "bg-[#292929] text-[#F5F1EA]",
+        "bg-[#3A4030] text-[#F5F1EA]"
+    ];
 
     return (
-        <div>
-            <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-                <div>
-                    <p className="text-xs uppercase tracking-[0.3em] text-[#E51B16] font-bold mb-5">
-                        THE PERSONAL ARCHIVE / 002
-                    </p>
+        <div className="max-w-7xl mx-auto">
 
-                    <h1 className="text-6xl sm:text-8xl font-bold tracking-[-0.09em] leading-none">
-                        Your
-                        <br />
-                        <span className="text-[#E51B16]">thoughts.</span>
-                    </h1>
-                </div>
+            <section className="mb-10 sm:mb-14">
+                <div className="flex justify-between items-start gap-4">
+                    <div>
+                        <p className="text-[#C5F36A] text-[10px] sm:text-xs font-bold tracking-[0.25em] mb-4">
+                            YOUR PRIVATE SPACE
+                        </p>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                    <div className="border-l-2 border-[#E51B16] pl-5">
-                        <p className="text-4xl font-bold tracking-tighter">
-                            {notes.length.toString().padStart(2, "0")}
-                        </p>
-                        <p className="text-xs uppercase tracking-widest text-black/50">
-                            Saved notes
-                        </p>
+                        <h1 className="text-[clamp(2.7rem,9vw,5.5rem)] leading-[0.95] font-bold tracking-[-0.08em]">
+                            What's on
+                            <br />
+                            your <span className="text-[#C5F36A]">mind?</span>
+                        </h1>
                     </div>
 
                     <button
                         onClick={() => navigate("/home")}
-                        className="btn-brand px-7 py-4 text-xs uppercase tracking-widest font-bold"
+                        className="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#C5F36A] text-[#171717] text-3xl hover:rotate-90 transition-transform duration-300"
+                        aria-label="Create note"
                     >
-                        + New Note
+                        +
                     </button>
+                </div>
+
+                <div className="mt-8 flex flex-wrap gap-3 items-center">
+                    <span className="bg-white/5 border border-white/10 px-4 py-2 rounded-full text-xs text-white/60">
+                        {notes.length} NOTES
+                    </span>
+                    <span className="bg-white/5 border border-white/10 px-4 py-2 rounded-full text-xs text-white/60">
+                        YOUR PERSONAL ARCHIVE
+                    </span>
                 </div>
             </section>
 
-            <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-y border-black/15 py-5 mb-9">
-                <span className="text-xs uppercase tracking-[0.2em] font-bold">
-                    Explore your archive
-                </span>
+            <section className="mb-7 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+                <h2 className="text-lg font-semibold">Your collection<span className="text-[#C5F36A]">.</span></h2>
 
-                <input
-                    type="text"
-                    placeholder="Search by title..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="bg-transparent border-b border-black/30 py-3 px-1 outline-none text-sm w-full sm:w-72 focus:border-[#E51B16]"
-                />
+                <div className="relative w-full sm:max-w-xs">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40">
+                        ⌕
+                    </span>
+
+                    <input
+                        type="search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search your notes..."
+                        className="w-full bg-[#242424] border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/35 focus:border-[#C5F36A] transition"
+                    />
+                </div>
             </section>
 
             {loading ? (
-                <p className="py-20 text-center text-sm text-black/50">
-                    Loading your archive...
-                </p>
+                <div className="py-24 text-center text-white/40">
+                    Loading your thoughts...
+                </div>
             ) : filteredNotes.length > 0 ? (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
                     {filteredNotes.map((note, index) => (
                         <article
                             key={note._id}
                             onClick={() => navigate(`/notes/${note._id}`)}
-                            className="brand-card bg-[#FBF8F3] min-h-[300px] p-7 flex flex-col cursor-pointer relative overflow-hidden"
+                            className={`group min-h-[230px] sm:min-h-[260px] rounded-2xl p-5 sm:p-7 flex flex-col cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${colors[index % colors.length]
+                                }`}
                         >
-                            <div
-                                className="absolute top-0 right-0 w-24 h-24 opacity-90"
-                                style={{ backgroundColor: accents[index % accents.length] }}
-                            />
-
-                            <div className="relative flex items-center justify-between mb-12">
-                                <span className={`text-xs font-bold tracking-widest ${index % 3 === 1 ? "text-white" : "text-black/60"
-                                    }`}>
-                                    NO. {(index + 1).toString().padStart(2, "0")}
+                            <div className="flex justify-between items-center mb-10">
+                                <span className="text-[10px] font-bold tracking-[0.18em] opacity-60">
+                                    NOTE / {(index + 1).toString().padStart(2, "0")}
                                 </span>
 
-                                <span className="text-xs text-black/45">
-                                    {new Date(note.createdAt).toLocaleDateString()}
+                                <span className="text-xs opacity-50">
+                                    {note.createdAt
+                                        ? new Date(note.createdAt).toLocaleDateString()
+                                        : ""}
                                 </span>
                             </div>
 
-                            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.06em] leading-tight mb-4">
+                            <h3 className="text-2xl sm:text-3xl font-bold tracking-[-0.06em] leading-tight mb-3 break-words">
                                 {note.title}
-                            </h2>
+                            </h3>
 
-                            <p className="text-sm text-black/55 leading-7 line-clamp-4">
+                            <p className="text-sm leading-6 opacity-65 line-clamp-3 break-words">
                                 {note.content}
                             </p>
 
-                            <div className="mt-auto pt-8 flex items-center justify-between border-t border-black/15">
-                                <span className="text-xs uppercase tracking-widest font-bold">
-                                    Read note
+                            <div className="mt-auto pt-7 flex justify-between items-center">
+                                <span className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-70">
+                                    Open note
                                 </span>
 
-                                <span className="text-2xl text-[#E51B16]">↗</span>
+                                <span className="text-xl transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">
+                                    ↗
+                                </span>
                             </div>
                         </article>
                     ))}
                 </div>
             ) : (
-                <div className="py-24 text-center">
-                    <h2 className="text-4xl font-bold tracking-tight">
-                        Nothing here yet.
-                    </h2>
+                <div className="bg-[#242424] border border-white/10 rounded-2xl px-5 py-16 text-center">
+                    <div className="text-4xl text-[#C5F36A] mb-5">✳</div>
 
-                    <p className="text-black/50 mt-3">
-                        Try another search or create your first note.
+                    <h3 className="text-2xl font-bold">
+                        {search ? "No matching thoughts." : "Your space is empty."}
+                    </h3>
+
+                    <p className="text-white/45 text-sm mt-3">
+                        {search
+                            ? "Try searching with another word."
+                            : "Start collecting your thoughts today."}
                     </p>
 
-                    <button
-                        onClick={() => navigate("/home")}
-                        className="btn-brand px-7 py-4 mt-8 text-xs uppercase tracking-widest font-bold"
-                    >
-                        Create a note ↗
-                    </button>
+                    {!search && (
+                        <button
+                            onClick={() => navigate("/home")}
+                            className="mt-7 bg-[#C5F36A] text-black rounded-full px-6 py-3 text-sm font-bold"
+                        >
+                            Create your first note ↗
+                        </button>
+                    )}
                 </div>
             )}
         </div>

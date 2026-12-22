@@ -1,7 +1,7 @@
 
 import { useState } from "react";
-import Api from "../services/Api";
 import { useNavigate } from "react-router-dom";
+import Api from "../services/Api";
 
 const Home = () => {
     const [title, setTitle] = useState("");
@@ -16,7 +16,7 @@ const Home = () => {
         setError("");
 
         if (!title.trim() || !content.trim()) {
-            setError("Please enter both title and content.");
+            setError("Please fill in both fields.");
             return;
         }
 
@@ -29,8 +29,6 @@ const Home = () => {
             });
 
             if (response.status === 201) {
-                setTitle("");
-                setContent("");
                 navigate("/notes");
             }
         } catch (error) {
@@ -41,106 +39,88 @@ const Home = () => {
     };
 
     return (
-        <div className="grid lg:grid-cols-[1fr_0.85fr] gap-8 lg:gap-16 items-stretch">
+        <div className="max-w-6xl mx-auto">
 
-            <section className="flex flex-col justify-center py-8">
-                <p className="text-xs uppercase tracking-[0.3em] text-[#E51B16] font-bold mb-6">
-                    YOUR CREATIVE SPACE / 001
+            <div className="mb-8 sm:mb-12">
+                <p className="text-[#C5F36A] text-xs tracking-[0.25em] font-bold mb-4">
+                    CREATE / CAPTURE / SAVE
                 </p>
 
-                <h1 className="text-6xl sm:text-7xl lg:text-[100px] font-bold tracking-[-0.09em] leading-[0.88]">
-                    Thoughts
+                <h1 className="text-5xl sm:text-7xl font-bold tracking-[-0.08em] leading-[0.95]">
+                    Put it into
                     <br />
-                    into
-                    <br />
-                    <span className="text-[#E51B16]">words.</span>
+                    <span className="text-[#C5F36A]">words.</span>
                 </h1>
 
-                <p className="max-w-md mt-9 text-black/55 text-base sm:text-lg leading-8">
-                    A place for your ideas, reminders and everything worth remembering.
-                    Put your thoughts somewhere they can grow.
+                <p className="text-white/45 mt-5 text-sm sm:text-base">
+                    A thought worth keeping starts here.
                 </p>
+            </div>
 
-                <div className="flex items-center gap-4 mt-12">
-                    <div className="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center text-xl">
-                        ↘
-                    </div>
+            <form
+                onSubmit={FormHandler}
+                className="bg-[#242424] border border-white/10 rounded-2xl p-5 sm:p-8 lg:p-10"
+            >
+                <div className="flex items-center justify-between mb-8">
+                    <span className="text-xs text-white/40 tracking-[0.2em] font-bold">
+                        NEW ENTRY
+                    </span>
 
-                    <p className="text-xs uppercase tracking-[0.18em] font-semibold">
-                        Start writing something meaningful.
-                    </p>
+                    <span className="text-[#C5F36A] text-xl">✳</span>
                 </div>
-            </section>
 
-            <section className="bg-[#080808] text-[#F5EEE5] p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+                <label className="block text-xs text-white/50 uppercase tracking-widest mb-3">
+                    Note title
+                </label>
 
-                <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#E51B16] blur-[100px] opacity-60" />
+                <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Give your thought a name..."
+                    required
+                    disabled={loading}
+                    className="w-full bg-transparent border-b border-white/15 pb-5 text-2xl sm:text-4xl font-bold tracking-tight placeholder:text-white/20 focus:border-[#C5F36A] transition"
+                />
 
-                <div className="relative z-10">
-                    <div className="flex items-center justify-between mb-12">
-                        <span className="text-xs uppercase tracking-[0.2em] text-white/50">
-                            NEW ENTRY
-                        </span>
+                <label className="block text-xs text-white/50 uppercase tracking-widest mt-9 mb-3">
+                    Your thoughts
+                </label>
 
-                        <span className="text-xs text-[#E51B16] font-bold">
-                            01 / 01
-                        </span>
-                    </div>
+                <textarea
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    placeholder="Start writing here..."
+                    rows={10}
+                    required
+                    disabled={loading}
+                    className="w-full min-h-56 bg-[#1B1B1B] rounded-xl border border-white/10 p-4 sm:p-6 text-sm sm:text-base leading-8 placeholder:text-white/25 focus:border-[#C5F36A] transition"
+                />
 
-                    <h2 className="text-4xl sm:text-5xl font-bold tracking-[-0.07em] mb-3">
-                        Make a note.
-                    </h2>
-
-                    <p className="text-sm text-white/45 mb-10">
-                        Give that thought a place to live.
+                {error && (
+                    <p className="mt-5 text-sm text-red-300 bg-red-400/10 border border-red-300/20 rounded-xl p-3">
+                        {error}
                     </p>
+                )}
 
-                    <form onSubmit={FormHandler} className="space-y-6">
-                        <div>
-                            <label className="block text-xs uppercase tracking-[0.18em] text-white/50 mb-3">
-                                Note title
-                            </label>
+                <div className="mt-7 flex flex-col-reverse sm:flex-row gap-3 sm:justify-between sm:items-center">
+                    <button
+                        type="button"
+                        onClick={() => navigate("/notes")}
+                        className="px-6 py-3 rounded-full border border-white/15 text-white/60 text-sm hover:bg-white/5 transition"
+                    >
+                        Cancel
+                    </button>
 
-                            <input
-                                type="text"
-                                placeholder="Give it a name..."
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                required
-                                className="w-full bg-transparent border-b border-white/25 py-4 text-xl outline-none placeholder:text-white/25 focus:border-[#E51B16] transition"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-xs uppercase tracking-[0.18em] text-white/50 mb-3">
-                                Your thoughts
-                            </label>
-
-                            <textarea
-                                placeholder="Start writing here..."
-                                rows="7"
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                                required
-                                className="w-full bg-transparent border-b border-white/25 py-4 text-base leading-7 outline-none resize-none placeholder:text-white/25 focus:border-[#E51B16] transition"
-                            />
-                        </div>
-
-                        {error && (
-                            <p className="text-sm text-red-300">{error}</p>
-                        )}
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full btn-brand py-4 px-6 flex items-center justify-between font-bold text-sm uppercase tracking-widest disabled:opacity-50"
-                        >
-                            {loading ? "Creating..." : "Create Note"}
-                            <span className="text-xl">↗</span>
-                        </button>
-                    </form>
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="px-7 py-4 rounded-full bg-[#C5F36A] text-[#171717] font-bold text-sm hover:bg-[#D6FF83] transition disabled:opacity-50"
+                    >
+                        {loading ? "Saving..." : "Save your note ↗"}
+                    </button>
                 </div>
-            </section>
+            </form>
         </div>
     );
 };
