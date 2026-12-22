@@ -24,17 +24,13 @@ const Login = () => {
                 password
             });
 
-            if (response.status !== 201) {
-                setError("Invalid credentials");
-                return;
-            }
-
             setUser(response.data.data);
             navigate("/home");
 
         } catch (error) {
             setError(
-                error.response?.data?.message || "Something went wrong. Please try again."
+                error.response?.data?.message ||
+                "Something went wrong. Please try again."
             );
         } finally {
             setLoading(false);
